@@ -25,8 +25,8 @@ async function allPages(path) {
   expect(new Set(items.map((item) => item.id)).size).toBe(first.total);
   return items;
 }
-const [games, skills, socials, articles] = await Promise.all(
-  ['/games', '/skills', '/social-links', '/articles'].map(allPages),
+const [games, skills, socials, creations] = await Promise.all(
+  ['/games', '/skills', '/social-links', '/creations'].map(allPages),
 );
 for (const game of games) {
   const minutes = game.steam?.playtimeMinutes ?? 0;
@@ -129,22 +129,13 @@ try {
       true,
     );
     await page.locator('#home').screenshot({ path: `docs/screenshots/home-${width}.png` });
-    if (articles.length) {
-      const article = await read(`/articles/${articles[0].id}`);
-      await page.goto(`${blog}/blog/${article.id}`);
-      await expect(page.locator('.article-content')).toBeVisible();
-      await expect(page.locator('main')).toHaveCount(1);
-      await expect(page).toHaveTitle(article.seoTitle ?? article.title);
-      await expect(page.locator('meta[name="description"]')).toHaveAttribute(
-        'content',
-        article.seoDescription ?? article.summary,
-      );
+    if (creations.length) {
+      await page.locator('#blog').scrollIntoViewIfNeeded();
+      await expect(page.locator('#blog .creation-card').first()).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true,
       );
-      await page
-        .locator('.page-shell')
-        .screenshot({ path: `docs/screenshots/article-${width}.png` });
+      await page.locator('#blog').screenshot({ path: `docs/screenshots/creations-${width}.png` });
     }
   }
   expect(errors).toEqual([]);
@@ -152,7 +143,7 @@ try {
     checkedAt: new Date().toISOString(),
     gameCount: games.length,
     checkedIcons: iconUrls.length,
-    checkedArticles: articles.length ? 1 : 0,
+    creationCount: creations.length,
     canvasReadback,
     emptyAndRetry: true,
     errors,

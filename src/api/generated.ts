@@ -729,6 +729,14 @@ export interface components {
             /** Format: date-time */
             expiresAt: string;
         };
+        MediaPaletteDto: {
+            /** @description Average of the most prominent hue family. */
+            dominant: string;
+            /** @description Saturation-weighted average of the image. */
+            average: string;
+            /** @description Most saturated mid-lightness colour. */
+            accent: string;
+        };
         MediaResponseDto: {
             id: number;
             /** Format: uri */
@@ -740,6 +748,8 @@ export interface components {
             altText: string | null;
             /** @enum {string} */
             kind: "IMAGE" | "PHOTO_ORIGINAL" | "PHOTO_THUMBNAIL";
+            /** @description Colours sampled from the image; null when the asset predates sampling. */
+            palette: components["schemas"]["MediaPaletteDto"] | null;
             /** Format: date-time */
             createdAt: string;
         };
@@ -792,7 +802,7 @@ export interface components {
             heroDescription?: string;
             learningNote?: string;
             footerMessage?: string;
-            avatarMediaId?: Record<string, never> | null;
+            avatarMediaId?: number | null;
         };
         HealthResponseDto: {
             /** @enum {string} */
@@ -813,6 +823,8 @@ export interface components {
             altText: string | null;
             /** @enum {string} */
             kind: "IMAGE" | "PHOTO_ORIGINAL" | "PHOTO_THUMBNAIL";
+            /** @description Colours sampled from the image; null when the asset predates sampling. */
+            palette: components["schemas"]["MediaPaletteDto"] | null;
             /** Format: date-time */
             createdAt: string;
         };
@@ -945,6 +957,8 @@ export interface components {
             altText: string | null;
             /** @enum {string} */
             kind: "IMAGE" | "PHOTO_ORIGINAL" | "PHOTO_THUMBNAIL";
+            /** @description Colours sampled from the image; null when the asset predates sampling. */
+            palette: components["schemas"]["MediaPaletteDto"] | null;
             /** Format: date-time */
             createdAt: string;
         };
@@ -1082,6 +1096,8 @@ export interface components {
             altText: string | null;
             /** @enum {string} */
             kind: "IMAGE" | "PHOTO_ORIGINAL" | "PHOTO_THUMBNAIL";
+            /** @description Colours sampled from the image; null when the asset predates sampling. */
+            palette: components["schemas"]["MediaPaletteDto"] | null;
             /** Format: date-time */
             createdAt: string;
         };
@@ -1252,6 +1268,71 @@ export interface components {
             sortOrder: number;
             /** @default true */
             isVisible: boolean;
+        };
+        CreationLayoutCategoryDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        CreationLayoutEntryDto: {
+            /** @example x:1234567890123456789 */
+            id: string;
+            span: number;
+            height: number | null;
+            categoryIds: string[];
+        };
+        CreationLayoutDto: {
+            revision: number;
+            categories: components["schemas"]["CreationLayoutCategoryDto"][];
+            entries: components["schemas"]["CreationLayoutEntryDto"][];
+        };
+        CreationFeedResponseDto: {
+            /** @example 1 */
+            version: number;
+            /** @example live */
+            mode: string;
+            /** Format: date-time */
+            updatedAt: string;
+            items: {
+                [key: string]: unknown;
+            }[];
+            page: number;
+            pageSize: number;
+            total: number;
+            totalPages: number;
+        };
+        CreationStatusDto: {
+            /** @example vo1dZzz */
+            owner: string;
+            /** @example https://x.com/vo1dZzz */
+            profileUrl: string;
+            /** @example false */
+            automaticSync: boolean;
+        };
+        CreationPostRowDto: {
+            id: number;
+            /** @example x */
+            platform: string;
+            externalId: string;
+            sourceUrl: string;
+            /** Format: date-time */
+            publishedAt: string;
+            payload: {
+                [key: string]: unknown;
+            };
+            /** Format: date-time */
+            deletedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        AdminCreationListResponseDto: {
+            items: components["schemas"]["CreationPostRowDto"][];
+            page: number;
+            pageSize: number;
+            total: number;
+            totalPages: number;
         };
         ImportCreationDto: {
             /** @example https://x.com/vo1dZzz/status/1234567890123456789 */
@@ -2859,7 +2940,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["CreationLayoutDto"];
+                };
             };
         };
     };
@@ -2879,7 +2962,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["CreationFeedResponseDto"];
+                };
             };
         };
     };
@@ -2896,7 +2981,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["CreationLayoutDto"];
+                };
             };
         };
     };
@@ -2907,13 +2994,19 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreationLayoutDto"];
+            };
+        };
         responses: {
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["CreationLayoutDto"];
+                };
             };
         };
     };
@@ -2930,7 +3023,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["CreationStatusDto"];
+                };
             };
         };
     };
@@ -2950,7 +3045,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AdminCreationListResponseDto"];
+                };
             };
         };
     };
@@ -2971,7 +3068,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["CreationPostRowDto"];
+                };
             };
         };
     };

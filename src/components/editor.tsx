@@ -36,7 +36,12 @@ export function Editor<T extends object>({
   const submitting = useRef(false);
   const [issues, setIssues] = useState<string[]>([]);
   const navigate = useNavigate();
-  const dirty = JSON.stringify(value) !== JSON.stringify(baseline);
+  const parsedBaseline = !isNew ? schema.safeParse(baseline) : null;
+  const parsedValue = !isNew ? schema.safeParse(value) : null;
+  const dirty =
+    parsedBaseline?.success && parsedValue?.success
+      ? Object.keys(changedFields(parsedBaseline.data, parsedValue.data)).length > 0
+      : JSON.stringify(value) !== JSON.stringify(baseline);
   const blocker = useBlocker(dirty || busy);
   useEffect(() => {
     if (!dirty && !busy) return;
@@ -57,13 +62,20 @@ export function Editor<T extends object>({
       setIssues(result.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`));
       return;
     }
+    const before = schema.safeParse(baseline);
+    const body = isNew || !before.success ? result.data : changedFields(before.data, result.data);
+    if (!isNew && before.success && Object.keys(body).length === 0) {
+      setBaseline(value);
+      setIssues([]);
+      setError(null);
+      setSaved(true);
+      return;
+    }
     submitting.current = true;
     setBusy(true);
     setError(null);
     setIssues([]);
     try {
-      const before = schema.safeParse(baseline);
-      const body = isNew || !before.success ? result.data : changedFields(before.data, result.data);
       const response = await request<{ id: number }>(endpoint, {
         method: isNew ? 'POST' : 'PATCH',
         json: body,

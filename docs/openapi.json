@@ -2159,7 +2159,14 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreationLayoutDto"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -2203,7 +2210,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreationFeedResponseDto"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -2217,7 +2231,14 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreationLayoutDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -2232,9 +2253,26 @@
       "put": {
         "operationId": "AdminCreationsController_saveLayout",
         "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreationLayoutDto"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreationLayoutDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -2253,7 +2291,14 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreationStatusDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -2302,7 +2347,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCreationListResponseDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -2331,7 +2383,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreationPostRowDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -2377,7 +2436,7 @@
   "info": {
     "title": "vo1d-blog API",
     "description": "Public content and database-session administration. Writes require an allowed Origin. Login sets an HttpOnly cookie; use credentials: include.",
-    "version": "",
+    "version": "1.0.0",
     "contact": {}
   },
   "tags": [],
@@ -2401,7 +2460,7 @@
           },
           "password": {
             "type": "string",
-            "minLength": 12,
+            "minLength": 1,
             "maxLength": 256,
             "writeOnly": true
           }
@@ -2443,6 +2502,31 @@
           "expiresAt"
         ]
       },
+      "MediaPaletteDto": {
+        "type": "object",
+        "properties": {
+          "dominant": {
+            "type": "string",
+            "pattern": "^#[0-9a-f]{6}$",
+            "description": "Average of the most prominent hue family."
+          },
+          "average": {
+            "type": "string",
+            "pattern": "^#[0-9a-f]{6}$",
+            "description": "Saturation-weighted average of the image."
+          },
+          "accent": {
+            "type": "string",
+            "pattern": "^#[0-9a-f]{6}$",
+            "description": "Most saturated mid-lightness colour."
+          }
+        },
+        "required": [
+          "dominant",
+          "average",
+          "accent"
+        ]
+      },
       "MediaResponseDto": {
         "type": "object",
         "properties": {
@@ -2480,6 +2564,16 @@
               "PHOTO_THUMBNAIL"
             ]
           },
+          "palette": {
+            "nullable": true,
+            "description": "Colours sampled from the image; null when the asset predates sampling.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MediaPaletteDto"
+              }
+            ]
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -2494,6 +2588,7 @@
           "height",
           "altText",
           "kind",
+          "palette",
           "createdAt"
         ]
       },
@@ -2699,9 +2794,10 @@
             "maxLength": 500
           },
           "avatarMediaId": {
-            "type": "object",
+            "type": "number",
             "nullable": true,
-            "minimum": 1
+            "minimum": 1,
+            "maximum": 2147483647
           }
         }
       },
@@ -2768,6 +2864,16 @@
               "PHOTO_THUMBNAIL"
             ]
           },
+          "palette": {
+            "nullable": true,
+            "description": "Colours sampled from the image; null when the asset predates sampling.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MediaPaletteDto"
+              }
+            ]
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -2782,6 +2888,7 @@
           "height",
           "altText",
           "kind",
+          "palette",
           "createdAt"
         ]
       },
@@ -2972,6 +3079,7 @@
           "sourceUrl": {
             "type": "string",
             "nullable": true,
+            "maxLength": 2048,
             "example": "https://example.com/book"
           },
           "readingOrder": {
@@ -3050,6 +3158,7 @@
           "sourceUrl": {
             "type": "string",
             "nullable": true,
+            "maxLength": 2048,
             "example": "https://example.com/book"
           },
           "readingOrder": {
@@ -3209,6 +3318,16 @@
               "PHOTO_THUMBNAIL"
             ]
           },
+          "palette": {
+            "nullable": true,
+            "description": "Colours sampled from the image; null when the asset predates sampling.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MediaPaletteDto"
+              }
+            ]
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -3223,6 +3342,7 @@
           "height",
           "altText",
           "kind",
+          "palette",
           "createdAt"
         ]
       },
@@ -3714,6 +3834,16 @@
               "PHOTO_THUMBNAIL"
             ]
           },
+          "palette": {
+            "nullable": true,
+            "description": "Colours sampled from the image; null when the asset predates sampling.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MediaPaletteDto"
+              }
+            ]
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -3728,6 +3858,7 @@
           "height",
           "altText",
           "kind",
+          "palette",
           "createdAt"
         ]
       },
@@ -4305,6 +4436,230 @@
             "default": true
           }
         }
+      },
+      "CreationLayoutCategoryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 30
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "CreationLayoutEntryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "x:1234567890123456789"
+          },
+          "span": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "height": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 180,
+            "maximum": 1000
+          },
+          "categoryIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "span",
+          "height",
+          "categoryIds"
+        ]
+      },
+      "CreationLayoutDto": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "number",
+            "minimum": 0
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreationLayoutCategoryDto"
+            }
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreationLayoutEntryDto"
+            }
+          }
+        },
+        "required": [
+          "revision",
+          "categories",
+          "entries"
+        ]
+      },
+      "CreationFeedResponseDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "example": 1
+          },
+          "mode": {
+            "type": "string",
+            "example": "live"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "totalPages": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "version",
+          "mode",
+          "updatedAt",
+          "items",
+          "page",
+          "pageSize",
+          "total",
+          "totalPages"
+        ]
+      },
+      "CreationStatusDto": {
+        "type": "object",
+        "properties": {
+          "owner": {
+            "type": "string",
+            "example": "vo1dZzz"
+          },
+          "profileUrl": {
+            "type": "string",
+            "example": "https://x.com/vo1dZzz"
+          },
+          "automaticSync": {
+            "type": "boolean",
+            "example": false
+          }
+        },
+        "required": [
+          "owner",
+          "profileUrl",
+          "automaticSync"
+        ]
+      },
+      "CreationPostRowDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "platform": {
+            "type": "string",
+            "example": "x"
+          },
+          "externalId": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "deletedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "platform",
+          "externalId",
+          "sourceUrl",
+          "publishedAt",
+          "payload",
+          "deletedAt",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "AdminCreationListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreationPostRowDto"
+            }
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "totalPages": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total",
+          "totalPages"
+        ]
       },
       "ImportCreationDto": {
         "type": "object",

@@ -67,7 +67,8 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   }
   if (!response.ok) {
     const detail = errorDetail(await response.json().catch(() => null));
-    if (response.status === 401 && path !== '/auth/login') onUnauthorized();
+    if (response.status === 401 && path !== '/auth/login' && path !== '/auth/me' && !signal?.aborted)
+      onUnauthorized();
     throw new ApiError(response.status, detail, response.headers.get('Retry-After'));
   }
   if (response.status === 204) return undefined as T;

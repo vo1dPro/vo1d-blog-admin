@@ -83,12 +83,14 @@ export function CreationsPage() {
       if (!post) throw new Error('推文格式无效');
       setPosts((items) => [post, ...items.filter((p) => keyOf(p) !== keyOf(post))]);
       setRows((items) => [row, ...items.filter((p) => p.id !== row.id)]);
-      setDraft((d) => ({
+      const ensureEntry = (d: LayoutConfig): LayoutConfig => ({
         ...d,
         entries: d.entries.some((e) => e.id === keyOf(post))
           ? d.entries
           : [defaults(post), ...d.entries],
-      }));
+      });
+      setDraft(ensureEntry);
+      setSaved(ensureEntry);
       setSelected(keyOf(post));
       setFilter('all');
       setUrl('');
@@ -107,10 +109,20 @@ export function CreationsPage() {
     setError('');
     try {
       await api(`/admin/creations/${row.id}`, { method: 'DELETE' });
+      const latestLayout = await api<LayoutConfig>('/admin/creations/layout').catch(() => null);
+      const nextRevision = latestLayout?.revision;
       setPosts((p) => p.filter((v) => keyOf(v) !== selected));
       setRows((r) => r.filter((v) => v.id !== row.id));
-      setDraft((d) => ({ ...d, entries: d.entries.filter((e) => e.id !== selected) }));
-      setSaved((d) => ({ ...d, entries: d.entries.filter((e) => e.id !== selected) }));
+      setDraft((d) => ({
+        ...d,
+        revision: nextRevision ?? d.revision,
+        entries: d.entries.filter((e) => e.id !== selected),
+      }));
+      setSaved((d) => ({
+        ...d,
+        revision: nextRevision ?? d.revision,
+        entries: d.entries.filter((e) => e.id !== selected),
+      }));
       setSelected('');
       setNotice('动态已删除');
       void queryClient.invalidateQueries({ queryKey: ['admin', 'creations'] });
@@ -518,6 +530,7 @@ export function CreationsPage() {
                   onClick={() => {
                     if (confirm('放弃所有未保存的修改？')) {
                       setDraft(structuredClone(saved));
+                      setRenaming(null);
                       setFilter('all');
                       setError('');
                       setNotice('已恢复上次保存');

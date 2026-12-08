@@ -1,4 +1,12 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { request, ApiError, setUnauthorizedHandler } from '../api/client';
 import { clearPrivateData } from '../api/query';
@@ -21,39 +29,63 @@ const SessionContext = createContext<{
 } | null>(null);
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session>({ state: 'loading' });
-  async function check() {
+  const checkEpoch = useRef(0);
+  const checkController = useRef<AbortController | null>(null);
+  const cancelCheck = useCallback(() => {
+    checkEpoch.current += 1;
+    checkController.current?.abort();
+    checkController.current = null;
+  }, []);
+  const check = useCallback(async () => {
+    cancelCheck();
+    const epoch = checkEpoch.current;
+    const controller = new AbortController();
+    checkController.current = controller;
+    setSession({ state: 'loading' });
     try {
-      const admin = await request<Admin>('/auth/me');
+      const admin = await request<Admin>('/auth/me', { signal: controller.signal });
+      if (epoch !== checkEpoch.current || controller.signal.aborted) return;
       setSession({ state: 'ready', admin });
     } catch (error) {
+      if (epoch !== checkEpoch.current || controller.signal.aborted) return;
       if (error instanceof ApiError && error.status === 401) {
         clearPrivateData();
         setSession({ state: 'anonymous' });
       } else setSession({ state: 'error', error });
+    } finally {
+      if (checkController.current === controller) checkController.current = null;
     }
-  }
+  }, [cancelCheck]);
   useEffect(() => {
     setUnauthorizedHandler(() => {
+      cancelCheck();
       clearPrivateData();
       setSession({ state: 'anonymous' });
     });
     void check();
-    return () => setUnauthorizedHandler(() => {});
-  }, []);
+    return () => {
+      cancelCheck();
+      setUnauthorizedHandler(() => {});
+    };
+  }, [cancelCheck, check]);
   async function login(email: string, password: string) {
+    cancelCheck();
     const result = await request<{ admin: Admin }>('/auth/login', {
       method: 'POST',
       json: { email, password },
     });
+    cancelCheck();
     clearPrivateData();
     setSession({ state: 'ready', admin: result.admin });
   }
   async function logout() {
+    cancelCheck();
     try {
       await request<void>('/auth/logout', { method: 'POST' });
     } catch (error) {
       if (!(error instanceof ApiError && error.status === 401)) throw error;
     }
+    cancelCheck();
     clearPrivateData();
     setSession({ state: 'anonymous' });
   }

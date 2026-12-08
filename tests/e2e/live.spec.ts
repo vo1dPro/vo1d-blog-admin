@@ -160,7 +160,7 @@ test('真实后端：认证、完整管理读写、图片与照片、Steam 关�
     // Capture real data, never a mocked overview.
     await page.goto('/');
     await expect(page.getByRole('heading', { name: '概览', exact: true })).toBeVisible();
-    await expect(page.getByText('最近编辑', { exact: true })).toBeVisible();
+    await expect(page.getByText('最近动态', { exact: true })).toBeVisible();
     await page.setViewportSize({ width: 1440, height: 1050 });
     await page.evaluate(() => {
       document.documentElement.dataset.theme = 'light';
