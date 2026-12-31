@@ -27,7 +27,7 @@ jobs:
       - name: Provide the visitor module imported by the admin animation test
         run: |
           mkdir -p ../vo1d-blog/src/lib
-          curl -fsSL --retry 3 https://raw.githubusercontent.com/vo1dPro/vo1d-blog/ffd09d3a859e24ce2f95a74f875662e680000496/src/lib/visible-animation.ts \
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/xVO1D/vo1d-blog/ffd09d3a859e24ce2f95a74f875662e680000496/src/lib/visible-animation.ts \
             -o ../vo1d-blog/src/lib/visible-animation.ts
       - run: VITE_API_BASE_URL=https://api.xvo1d.net pnpm run build
       - name: Publish only dist and its source revision

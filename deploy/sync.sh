@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 export GIT_TERMINAL_PROMPT=0
-github=https://github.com/vo1dPro/vo1d-blog-admin.git
+github=https://github.com/xVO1D/vo1d-blog-admin.git
 gitee=https://gitee.com/Y1yesh1san/vo1d-blog-admin.git
 push_url=git@gitee.com:Y1yesh1san/vo1d-blog-admin.git
 cd /var/lib/vo1d-sync-admin/github.git

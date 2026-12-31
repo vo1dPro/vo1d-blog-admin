@@ -1192,7 +1192,7 @@ export interface components {
             platform: string;
             /**
              * Format: uri
-             * @example https://github.com/vo1dPro
+             * @example https://github.com/xVO1D
              */
             url: string;
             /** @example github */
@@ -1222,7 +1222,7 @@ export interface components {
             platform: string;
             /**
              * Format: uri
-             * @example https://github.com/vo1dPro
+             * @example https://github.com/xVO1D
              */
             url: string;
             /** @example github */
@@ -1241,7 +1241,7 @@ export interface components {
             platform?: string;
             /**
              * Format: uri
-             * @example https://github.com/vo1dPro
+             * @example https://github.com/xVO1D
              */
             url?: string;
             /** @example github */
